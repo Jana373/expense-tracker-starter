@@ -16,16 +16,15 @@ There are no tests in this project.
 
 ## Architecture
 
-This is a single-page React app (Vite + React 19) with all logic in one file: `src/App.jsx`.
+This is a single-page React app (Vite + React 19) split into four components:
 
-**State** lives entirely in `App` via `useState`:
-- `transactions` — array of `{ id, description, amount, type, category, date }`. Note: `amount` is stored as a string (not a number), which causes a known bug in the income/expense totals (string concatenation instead of addition).
-- Form fields: `description`, `amount`, `type`, `category`
-- Filter state: `filterType`, `filterCategory`
+- **`App`** — root component; owns the `transactions` array in state and passes it down. No other state lives here.
+- **`Summary`** (`src/Summary.jsx`) — receives `transactions`, computes `totalIncome`, `totalExpenses`, and `balance` internally, renders the three summary cards.
+- **`TransactionForm`** (`src/TransactionForm.jsx`) — owns its own form field state (`description`, `amount`, `type`, `category`); calls `onAdd(transaction)` prop when submitted. `categories` is a module-level constant here.
+- **`TransactionList`** (`src/TransactionList.jsx`) — receives `transactions`, owns its own filter state (`filterType`, `filterCategory`), renders the filtered table. `categories` is also a module-level constant here.
 
-**Data flow**: no persistence — all data resets on page reload. Filtering is computed inline before the return statement. Summary totals (income, expenses, balance) are also computed inline.
+**Data flow**: `App` holds the single source of truth for `transactions`. `TransactionForm` calls `onAdd` → `App` appends to state → both `Summary` and `TransactionList` re-render with the updated list. No persistence — data resets on page reload.
 
 **Known issues (intentional, part of the course)**:
-- `amount` stored as a string causes totals to concatenate instead of add
 - "Freelance Work" is incorrectly typed as `"expense"` in seed data
 - UI has minimal styling (`src/App.css`)
